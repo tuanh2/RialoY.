@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="vi">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>English Attack</title>
+    <style>
+        html,
+        body {
+            height: 100%;
+            margin: 0;
+            font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+            background: #000;
+            color: #e6eef6
+        }
+
+        /* body {
+            background: url('background.png') center/cover no-repeat fixed;
+        } */
+
+        .wrap {
+            max-width: 1000px;
+            margin: 24px auto;
+            padding: 18px;
+            border-radius: 12px;
+            background: rgba(0, 0, 0, 0.55);
+            box-shadow: 0 6px 30px rgba(2, 6, 23, 0.6)
+        }
+
+        header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between
+        }
+
+        h1 {
+            margin: 0;
+            font-size: 20px
+        }
+
+        .controls {
+            display: flex;
+            gap: 8px;
+            align-items: center
+        }
+
+        button {
+            background: #ffd166;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer
+        }
+
+        button.secondary {
+            background: transparent;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            color: #94a3b8
+        }
+
+        #gameArea {
+            position: relative;
+            height: 460px;
+            margin-top: 18px;
+            background: url('background.png') center/cover no-repeat;
+            border-radius: 10px;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .hud {
+            position: absolute;
+            left: 12px;
+            top: 12px;
+            z-index: 10;
+            display: flex;
+            gap: 10px;
+            align-items: center
+        }
+
+        .hud .box {
+            background: rgba(0, 0, 0, 0.55);
+            padding: 8px 10px;
+            border-radius: 8px
+        }
+
+        .box small {
+            display: block;
+            color: #94a3b8;
+            font-size: 12px
+        }
+
+        .box strong {
+            display: block;
+            font-size: 16px
+        }
+
+        #field {
+            position: absolute;
+            inset: 0
+        }
+
+        .enemy {
+            position: absolute;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 80px;
+            height: 80px;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.08);
+            box-shadow: 0 6px 18px rgba(3, 10, 30, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            flex-direction: column;
+            text-align: center;
+            padding: 4px
+        }
+
+        .enemy img {
+            width: 60px;
+            height: 60px;
+            object-fit: contain;
+            border-radius: 6px
+        }
+
+        #inputPanel {
+            margin-top: 12px;
+            display: flex;
+            gap: 10px;
+            align-items: center
+        }
+
+        #typed {
+            flex: 1;
+            padding: 12px;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            background: rgba(0, 0, 0, 0.4);
+            color: #fff;
+            font-size: 16px
+        }
+
+        #hint {
+            font-size: 13px;
+            color: #94a3b8
+        }
+
+        .bottomBar {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 14px;
+            align-items: center
+        }
+
+        .footerSmall {
+            color: #94a3b8;
+            font-size: 13px
+        }
+
+        @keyframes flash {
+            0% {
+                transform: scale(1)
+            }
+
+            50% {
+                transform: scale(1.06)
+            }
+
+            100% {
+                transform: scale(1)
+            }
+        }
+
+        .hit {
+            animation: flash .2s linear
+        }
+
+        .explode {
+            transition: transform .25s, opacity .25s;
+            transform: scale(1.4);
+            opacity: 0
+        }
+    </style>
+</head>
+
+<body>
+    <div class="wrap">
+        <header>
+            <h1>Image war</h1>
+            <div class="controls">
+                <div style="text-align:right;color:#94a3b8;font-size:13px">Objective: enter the English name of the
+                    image to destroy</div>
+                <button id="startBtn">Start</button>
+                <button id="pauseBtn" class="secondary">Pause</button>
+            </div>
+        </header>
+
+        <div id="gameArea">
+            <div class="hud">
+                <div class="box"><small>Points</small><strong id="score">0</strong></div>
+                <div class="box"><small>Level</small><strong id="level">1</strong></div>
+                <div class="box"><small>HP</small><strong id="lives">5</strong></div>
+            </div>
+            <div id="field"></div>
+            <div style="position:absolute;left:4px;top:50%;transform:translateY(-50%);
+           width:80px;height:130px;display:flex;align-items:center;justify-content:center;
+           flex-direction:column;z-index:9;
+           background:rgba(0,0,0,0.55);border-radius:12px;
+           padding:8px;box-shadow:0 4px 12px rgba(0,0,0,0.5)">
+                <div style="width:56px;height:56px;border-radius:8px;background:rgba(255,255,255,0.2);
+               display:flex;align-items:center;justify-content:center;font-weight:800;overflow:hidden">
+                    <img src="logo.jpg" alt="Base" style="width:100%;height:100%;object-fit:contain" />
+                </div>
+                <small style="color:#e6eef6;margin-top:6px;font-weight:600">Home</small>
+            </div>
+
+
+        </div>
+
+        <div id="inputPanel">
+            <input id="typed" placeholder="Type and enter" />
+            <div id="hint">Only English</div>
+        </div>
+
+        <div class="bottomBar">
+            <div class="footerSmall">Ex : water , fire ,...</div>
+            <div style="color:#94a3b8;font-size:13px">discord : tuanh234</div>
+        </div>
+    </div>
+
+    <template id="enemyTpl">
+        <div class="enemy">
+            <img src="" alt="" />
+        </div>
+    </template>
+
+    <script>
+        const WORDS = [
+            { en: ['water'], img: 'https://cdn-icons-png.flaticon.com/128/2792/2792706.png' },
+            { en: ['fire'], img: 'https://cdn-icons-png.flaticon.com/128/785/785116.png' },
+            { en: ['heart', 'love', 'Tu Anh','Thu'], img: 'https://cdn-icons-png.flaticon.com/512/833/833472.png' },
+            { en: ['sun'], img: 'https://cdn-icons-png.flaticon.com/512/869/869869.png' },
+            { en: ['moon'], img: 'https://cdn-icons-png.flaticon.com/128/740/740878.png' },
+            { en: ['star'], img: 'https://cdn-icons-png.flaticon.com/512/616/616489.png' },
+            { en: ['mountain'], img: 'https://cdn-icons-png.flaticon.com/128/9140/9140425.png' },
+            { en: ['book', 'study', 'learn'], img: 'https://cdn-icons-png.flaticon.com/128/182/182321.png' },
+            { en: ['cat'], img: 'https://cdn-icons-png.flaticon.com/128/6988/6988878.png' },
+            { en: ['dog'], img: 'https://cdn-icons-png.flaticon.com/512/616/616408.png' },
+            { en: ['tree'], img: 'https://cdn-icons-png.flaticon.com/128/489/489969.png' },
+            { en: ['car'], img: 'https://cdn-icons-png.flaticon.com/512/741/741407.png' },
+            { en: ['house', 'home'], img: 'https://cdn-icons-png.flaticon.com/128/2163/2163350.png' },
+            { en: ['phone'], img: 'https://cdn-icons-png.flaticon.com/512/724/724664.png' },
+            { en: ['computer', 'pc'], img: 'https://cdn-icons-png.flaticon.com/128/10528/10528057.png' }
+        ];
+
+
+        const field = document.getElementById('field');
+        const tpl = document.getElementById('enemyTpl');
+        const typedInput = document.getElementById('typed');
+        const scoreEl = document.getElementById('score');
+        const levelEl = document.getElementById('level');
+        const livesEl = document.getElementById('lives');
+        const startBtn = document.getElementById('startBtn');
+        const pauseBtn = document.getElementById('pauseBtn');
+
+        let enemies = []; let gameLoopId = null; let spawnTimer = 0; let lastTime = 0; let score = 0; let level = 1; let lives = 5; let running = false; let speedMultiplier = 1;
+
+        function rand(min, max) { return Math.random() * (max - min) + min }
+        function pick(arr) { return arr[Math.floor(Math.random() * arr.length)] }
+
+        function createEnemy(spec) {
+            const node = tpl.content.firstElementChild.cloneNode(true);
+            node.querySelector('img').src = spec.img;
+            node.querySelector('img').alt = spec.en[0];
+            const y = rand(36, field.clientHeight - 92);
+            node.style.top = y + 'px';
+            node.style.left = (field.clientWidth + 40) + 'px';
+            field.appendChild(node);
+            const enemy = { node, en: spec.en, x: field.clientWidth + 40, y, speed: rand(30, 60) * speedMultiplier };
+            enemies.push(enemy);
+        }
+
+        function spawnWave() {
+            const count = Math.min(6, 1 + Math.floor(level / 1.2));
+            for (let i = 0; i < count; i++) createEnemy(pick(WORDS));
+        }
+
+        function update(dt) {
+            spawnTimer -= dt;
+            if (spawnTimer <= 0) { spawnTimer = Math.max(0.8, 3 - level * 0.15); spawnWave(); }
+            for (let i = enemies.length - 1; i >= 0; i--) {
+                const e = enemies[i];
+                e.x -= e.speed * dt;
+                e.node.style.left = e.x + 'px';
+                if (e.x < -100) { field.removeChild(e.node); enemies.splice(i, 1); lives--; updateHud(); if (lives <= 0) endGame(); }
+            }
+        }
+
+        function gameLoop(ts) { if (!running) return; if (!lastTime) lastTime = ts; const dt = (ts - lastTime) / 1000; lastTime = ts; update(dt); gameLoopId = requestAnimationFrame(gameLoop); }
+        function updateHud() { scoreEl.textContent = score; levelEl.textContent = level; livesEl.textContent = lives; }
+        function startGame() { enemies.forEach(e => e.node.remove()); enemies = []; score = 0; level = 1; lives = 5; speedMultiplier = 1; spawnTimer = 0; lastTime = 0; running = true; updateHud(); startBtn.textContent = 'New game'; pauseBtn.disabled = false; typedInput.focus(); if (gameLoopId) cancelAnimationFrame(gameLoopId); gameLoopId = requestAnimationFrame(gameLoop); }
+        function pauseGame() { running = !running; if (running) { pauseBtn.textContent = 'Pause'; lastTime = 0; gameLoopId = requestAnimationFrame(gameLoop); } else { pauseBtn.textContent = 'Continue'; if (gameLoopId) cancelAnimationFrame(gameLoopId); } }
+        function endGame() { running = false; if (gameLoopId) cancelAnimationFrame(gameLoopId); alert('Game over! Points: ' + score); startBtn.textContent = 'Start'; pauseBtn.disabled = true; }
+
+        function handleInput(text) {
+            const t = text.trim().toLowerCase(); if (!t) return; let hit = false;
+            for (let i = enemies.length - 1; i >= 0; i--) {
+                const e = enemies[i];
+                const matchEn = e.en.some(w => w.toLowerCase() === t);
+                if (matchEn) { hit = true; score += 10; e.node.classList.add('hit'); setTimeout(() => { if (e.node) { e.node.classList.add('explode'); setTimeout(() => { try { e.node.remove(); } catch { } }, 220); } }, 120); enemies.splice(i, 1); updateHud(); break; }
+            }
+            if (!hit) { score = Math.max(0, score - 2); updateHud(); }
+            else if (score >= level * 50) { level++; speedMultiplier *= 1.12; updateHud(); spawnWave(); }
+        }
+
+        typedInput.addEventListener('keydown', e => { if (e.key === 'Enter') { handleInput(typedInput.value); typedInput.value = ''; } });
+        startBtn.addEventListener('click', () => startGame());
+        pauseBtn.addEventListener('click', () => pauseGame());
+        window.addEventListener('resize', () => { enemies.forEach(e => { e.y = Math.min(e.y, field.clientHeight - 92); e.node.style.top = e.y + 'px'; }); });
+    </script>
+</body>
+
+</html>
